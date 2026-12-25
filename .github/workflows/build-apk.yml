@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -123,3 +126,15 @@ jobs:
           name: hisabjontro-bangla-3d-calculator-apk
           path: hisabjontro-bangla-3d-calculator.apk
           retention-days: 90
+
+      - name: Publish public APK release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 hisabjontro-bangla-3d-calculator.apk --clobber
+          else
+            gh release create v1.0.0 hisabjontro-bangla-3d-calculator.apk \
+              --title "হিসাবযন্ত্র v1.0.0 — বাংলা ৩ডি ক্যালকুলেটর" \
+              --notes "১০০% অফলাইন বাংলা ৩ডি ক্যালকুলেটর Android APK। ক্লিকি ৩ডি বাটন, মেকানিক্যাল সাউন্ড, বাংলা কথায় ফলাফল ও ৩টি হার্ডওয়্যার থিম।"
+          fi
