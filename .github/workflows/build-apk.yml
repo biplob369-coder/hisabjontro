@@ -1,0 +1,117 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare web assets and Capacitor Android project
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+          cat << 'EOF' > package.json
+          {
+            "name": "hisabjontro",
+            "version": "1.0.0",
+            "private": true,
+            "description": "হিসাবযন্ত্র — বাংলা ৩ডি ক্যালকুলেটর"
+          }
+          EOF
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.bangla.hisabjontro",
+            "appName": "হিসাবযন্ত্র",
+            "webDir": "www",
+            "backgroundColor": "#e9e4da",
+            "android": {
+              "allowMixedContent": false
+            }
+          }
+          EOF
+          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Bengali launcher icons
+        run: |
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
+          python3 - << 'PY'
+          import os, re
+          from PIL import Image
+
+          src = Image.open('icon-512.png').convert('RGB')
+          sizes = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          fg_sizes = {
+              'mipmap-mdpi': 108,
+              'mipmap-hdpi': 162,
+              'mipmap-xhdpi': 216,
+              'mipmap-xxhdpi': 324,
+              'mipmap-xxxhdpi': 432,
+          }
+          res_root = 'android/app/src/main/res'
+          for folder, sz in sizes.items():
+              out_dir = os.path.join(res_root, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              icon = src.resize((sz, sz), Image.Resampling.LANCZOS)
+              icon.save(os.path.join(out_dir, 'ic_launcher.png'))
+              icon.save(os.path.join(out_dir, 'ic_launcher_round.png'))
+
+              fsz = fg_sizes[folder]
+              canvas = Image.new('RGB', (fsz, fsz), (224, 218, 206))
+              inner = int(fsz * 0.72)
+              fg = src.resize((inner, inner), Image.Resampling.LANCZOS)
+              off = (fsz - inner) // 2
+              canvas.paste(fg, (off, off))
+              canvas.save(os.path.join(out_dir, 'ic_launcher_foreground.png'))
+
+          bg_xml = os.path.join(res_root, 'values', 'ic_launcher_background.xml')
+          if os.path.exists(bg_xml):
+              txt = open(bg_xml, encoding='utf-8').read()
+              txt = re.sub(r'#([0-9A-Fa-f]{6})', '#E0DACE', txt)
+              open(bg_xml, 'w', encoding='utf-8').write(txt)
+          PY
+
+      - name: Accept Android SDK licenses and build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK cleanly
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk hisabjontro-bangla-3d-calculator.apk
+          ls -lh hisabjontro-bangla-3d-calculator.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hisabjontro-bangla-3d-calculator-apk
+          path: hisabjontro-bangla-3d-calculator.apk
+          retention-days: 90

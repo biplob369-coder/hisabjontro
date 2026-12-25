@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>হিসাবযন্ত্র — বাংলা ৩ডি ক্যালকুলেটর</title>
+  <meta name="description" content="ক্লিকি ৩ডি বাটন, বাংলা সংখ্যা ও কথায় ফলাফলসহ অফলাইন বাংলা ক্যালকুলেটর মোবাইল অ্যাপ।" />
+  <meta name="theme-color" content="#e9e4da" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="হিসাবযন্ত্র" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <style>
+    /* ===== Standalone Offline Page Themes ===== */
+    :root {
+      --page-bg: #ddd6c9;
+      --page-fg: #26221c;
+      --page-muted: #665e52;
+      --surface-card: rgba(255, 255, 255, 0.55);
+      --surface-border: rgba(82, 72, 58, 0.18);
+      --accent-ring: #d97611;
+
+      /* Classic Cream (Braun-inspired matte tactile) */
+      --calc-chassis: #e9e4da;
+      --calc-chassis-top: #f3efe7;
+      --calc-chassis-side: #b9b0a0;
+      --calc-chassis-shadow: rgba(45, 38, 28, 0.34);
+      --calc-rim-light: rgba(255, 255, 255, 0.85);
+      --calc-rim-dark: rgba(110, 98, 82, 0.25);
+      --calc-brand: #4b453c;
+      --calc-subbrand: #7b7265;
+
+      /* Recessed LCD */
+      --lcd-bezel: #2e2c28;
+      --lcd-bezel-inner: #1d1c19;
+      --lcd-bg: linear-gradient(165deg, #c9d4be 0%, #bcc9b0 60%, #b1bfa4 100%);
+      --lcd-text: #1b2217;
+      --lcd-muted: #46533e;
+      --lcd-divider: rgba(27, 34, 23, 0.14);
+      --lcd-badge-bg: rgba(27, 34, 23, 0.1);
+      --lcd-toast-bg: #1b2217;
+      --lcd-toast-text: #f3f7ef;
+      --lcd-error: #8c2318;
+
+      /* Solar panel */
+      --solar-bg: linear-gradient(180deg, #3c342f 0%, #2a2420 100%);
+      --solar-line: rgba(190, 150, 120, 0.16);
+
+      /* Key wells */
+      --well-bg: #d9d2c5;
+      --well-shadow: rgba(88, 79, 64, 0.28);
+
+      /* Utility pills */
+      --pill-top: #f7f4ee;
+      --pill-bottom: #e1dacd;
+      --pill-skirt: #a89f8f;
+      --pill-text: #3d372e;
+
+      /* Number 3D keycaps */
+      --key-num-top: #fbfaf7;
+      --key-num-bottom: #e8e2d7;
+      --key-num-skirt: #a9a091;
+      --key-num-skirt-dark: #887f70;
+      --key-num-text: #221f1a;
+      --key-num-sub: #746b5d;
+      --key-num-glow: rgba(255, 255, 255, 0.92);
+
+      /* Operator 3D keycaps */
+      --key-op-top: #4b4742;
+      --key-op-bottom: #33302c;
+      --key-op-skirt: #1c1a17;
+      --key-op-skirt-dark: #100f0d;
+      --key-op-text: #f7f3eb;
+      --key-op-sub: #c6beb0;
+      --key-op-glow: rgba(255, 255, 255, 0.16);
+
+      /* Function keys */
+      --key-fn-top: #d6cfc2;
+      --key-fn-bottom: #beb6a6;
+      --key-fn-skirt: #867d6e;
+      --key-fn-skirt-dark: #696154;
+      --key-fn-text: #2a2620;
+      --key-fn-sub: #5f574b;
+      --key-fn-glow: rgba(255, 255, 255, 0.55);
+
+      /* Clear keycap */
+      --key-clr-top: #e25a41;
+      --key-clr-bottom: #c9442c;
+      --key-clr-skirt: #842615;
+      --key-clr-skirt-dark: #62190c;
+      --key-clr-text: #fff8f5;
+      --key-clr-sub: #ffd9d1;
+      --key-clr-glow: rgba(255, 220, 208, 0.35);
+
+      /* Equals keycap */
+      --key-eq-top: #f29429;
+      --key-eq-bottom: #d97611;
+      --key-eq-skirt: #8f4905;
+      --key-eq-skirt-dark: #6a3402;
+      --key-eq-text: #fffaf2;
+      --key-eq-sub: #ffebd2;
+      --key-eq-glow: rgba(255, 240, 210, 0.42);
+
+      /* History Sheet */
+      --sheet-bg: #f3efe7;
+      --sheet-card: #ffffff;
+      --sheet-border: #d5cdc0;
+      --sheet-text: #221f1a;
+      --sheet-muted: #6f6659;
+      --sheet-danger-bg: rgba(201, 68, 44, 0.13);
+      --sheet-danger-text: #b2331c;
+    }
+
+    body[data-theme="graphite"] {
+      --page-bg: #17191d;
+      --page-fg: #eef0f3;
+      --page-muted: #9aa2ae;
+      --surface-card: rgba(255, 255, 255, 0.08);
+      --surface-border: rgba(255, 255, 255, 0.14);
+      --accent-ring: #f59b2a;
+
+      --calc-chassis: #2a2d32;
+      --calc-chassis-top: #353940;
+      --calc-chassis-side: #131518;
+      --calc-chassis-shadow: rgba(0, 0, 0, 0.58);
+      --calc-rim-light: rgba(255, 255, 255, 0.14);
+      --calc-rim-dark: rgba(0, 0, 0, 0.5);
+      --calc-brand: #eef0f3;
+      --calc-subbrand: #98a0ac;
+
+      --lcd-bezel: #15171a;
+      --lcd-bezel-inner: #0b0c0e;
+      --lcd-bg: linear-gradient(165deg, #171c20 0%, #101417 70%, #0d1013 100%);
+      --lcd-text: #f3efe6;
+      --lcd-muted: #8f9ba8;
+      --lcd-divider: rgba(255, 255, 255, 0.1);
+      --lcd-badge-bg: rgba(242, 148, 41, 0.16);
+      --lcd-toast-bg: #f59b2a;
+      --lcd-toast-text: #1b1307;
+      --lcd-error: #ff7a66;
+
+      --solar-bg: linear-gradient(180deg, #1e2124 0%, #141618 100%);
+      --solar-line: rgba(255, 210, 160, 0.11);
+
+      --well-bg: #1e2125;
+      --well-shadow: rgba(0, 0, 0, 0.55);
+
+      --pill-top: #3c4149;
+      --pill-bottom: #2c3036;
+      --pill-skirt: #15171b;
+      --pill-text: #dfe3ea;
+
+      --key-num-top: #3f444c;
+      --key-num-bottom: #2f333a;
+      --key-num-skirt: #181a1e;
+      --key-num-skirt-dark: #0e0f12;
+      --key-num-text: #f4f6f8;
+      --key-num-sub: #a0a8b4;
+      --key-num-glow: rgba(255, 255, 255, 0.14);
+
+      --key-op-top: #58606b;
+      --key-op-bottom: #424952;
+      --key-op-skirt: #22262b;
+      --key-op-skirt-dark: #141619;
+      --key-op-text: #fff9f0;
+      --key-op-sub: #d3dae3;
+      --key-op-glow: rgba(255, 255, 255, 0.18);
+
+      --key-fn-top: #32363d;
+      --key-fn-bottom: #25282e;
+      --key-fn-skirt: #121418;
+      --key-fn-skirt-dark: #090a0c;
+      --key-fn-text: #d7dce4;
+      --key-fn-sub: #9099a6;
+      --key-fn-glow: rgba(255, 255, 255, 0.08);
+
+      --key-clr-top: #d94c3e;
+      --key-clr-bottom: #b93629;
+      --key-clr-skirt: #6e1c14;
+      --key-clr-skirt-dark: #4c110b;
+      --key-clr-text: #fff5f3;
+      --key-clr-sub: #ffcdc6;
+      --key-clr-glow: rgba(255, 210, 200, 0.25);
+
+      --key-eq-top: #f59b2a;
+      --key-eq-bottom: #d6760d;
+      --key-eq-skirt: #7d4003;
+      --key-eq-skirt-dark: #542a01;
+      --key-eq-text: #1b1307;
+      --key-eq-sub: #472a05;
+      --key-eq-glow: rgba(255, 240, 200, 0.38);
+
+      --sheet-bg: #23262b;
+      --sheet-card: #2f333a;
+      --sheet-border: #3f444d;
+      --sheet-text: #f3f5f8;
+      --sheet-muted: #98a0ac;
+      --sheet-danger-bg: rgba(235, 92, 74, 0.2);
+      --sheet-danger-text: #ff9a8d;
+    }
+
+    body[data-theme="mint"] {
+      --page-bg: #bcd1c7;
+      --page-fg: #143028;
+      --page-muted: #3f6358;
+      --surface-card: rgba(255, 255, 255, 0.5);
+      --surface-border: rgba(20, 58, 48, 0.16);
+      --accent-ring: #1d6f63;
+
+      --calc-chassis: #cfe0d8;
+      --calc-chassis-top: #dfece6;
+      --calc-chassis-side: #93aba0;
+      --calc-chassis-shadow: rgba(25, 52, 43, 0.32);
+      --calc-rim-light: rgba(255, 255, 255, 0.85);
+      --calc-rim-dark: rgba(55, 86, 74, 0.22);
+      --calc-brand: #1c3a32;
+      --calc-subbrand: #4b6e64;
+
+      --lcd-bezel: #1f3530;
+      --lcd-bezel-inner: #13231f;
+      --lcd-bg: linear-gradient(165deg, #e7f3ee 0%, #d8eae2 65%, #cbe0d7 100%);
+      --lcd-text: #112922;
+      --lcd-muted: #406358;
+      --lcd-divider: rgba(17, 41, 34, 0.13);
+      --lcd-badge-bg: rgba(17, 41, 34, 0.09);
+      --lcd-toast-bg: #14544b;
+      --lcd-toast-text: #f3fffc;
+      --lcd-error: #a52727;
+
+      --solar-bg: linear-gradient(180deg, #273e38 0%, #1b2c28 100%);
+      --solar-line: rgba(160, 230, 205, 0.15);
+
+      --well-bg: #b9cfc5;
+      --well-shadow: rgba(42, 74, 63, 0.28);
+
+      --pill-top: #f4faf7;
+      --pill-bottom: #d6e6de;
+      --pill-skirt: #89a398;
+      --pill-text: #1f3d34;
+
+      --key-num-top: #fcfffd;
+      --key-num-bottom: #e7f0ec;
+      --key-num-skirt: #96ada3;
+      --key-num-skirt-dark: #758c82;
+      --key-num-text: #132923;
+      --key-num-sub: #547067;
+      --key-num-glow: rgba(255, 255, 255, 0.95);
+
+      --key-op-top: #1d6f63;
+      --key-op-bottom: #14544b;
+      --key-op-skirt: #0b332d;
+      --key-op-skirt-dark: #06211d;
+      --key-op-text: #f3fffc;
+      --key-op-sub: #bce7de;
+      --key-op-glow: rgba(200, 255, 240, 0.22);
+
+      --key-fn-top: #bcd2c8;
+      --key-fn-bottom: #a3bdb1;
+      --key-fn-skirt: #6e877c;
+      --key-fn-skirt-dark: #52685f;
+      --key-fn-text: #153028;
+      --key-fn-sub: #3c5c52;
+      --key-fn-glow: rgba(255, 255, 255, 0.55);
+
+      --key-clr-top: #eb6652;
+      --key-clr-bottom: #ce4a36;
+      --key-clr-skirt: #89291b;
+      --key-clr-skirt-dark: #631b11;
+      --key-clr-text: #fff9f7;
+      --key-clr-sub: #ffdbd5;
+      --key-clr-glow: rgba(255, 224, 214, 0.35);
+
+      --key-eq-top: #f2b42e;
+      --key-eq-bottom: #d99311;
+      --key-eq-skirt: #8d5c05;
+      --key-eq-skirt-dark: #664202;
+      --key-eq-text: #2a1d03;
+      --key-eq-sub: #543b08;
+      --key-eq-glow: rgba(255, 248, 215, 0.55);
+
+      --sheet-bg: #e7f1ec;
+      --sheet-card: #fbfffd;
+      --sheet-border: #bfd2c9;
+      --sheet-text: #132923;
+      --sheet-muted: #4b6d62;
+      --sheet-danger-bg: rgba(206, 74, 54, 0.14);
+      --sheet-danger-text: #a5301f;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Kohinoor Bangla', 'Bangla Sangam MN', 'Nirmala UI', 'Vrinda', system-ui, -apple-system, sans-serif;
+      background: var(--page-bg);
+      color: var(--page-fg);
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        12px
+        max(18px, env(safe-area-inset-bottom))
+        12px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Header & Theme Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .top-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .top-sub {
+      font-size: 12px;
+      color: var(--page-muted);
+      margin: 2px 0 0;
+      line-height: 1.2;
+    }
+    .theme-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: 9999px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .swatch-btn:active { transform: scale(0.92); }
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      display: block;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
+
+    /* Calculator 3D Hardware Chassis */
+    .calc-chassis {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(172deg, var(--calc-chassis-top) 0%, var(--calc-chassis) 48%, var(--calc-chassis) 100%);
+      border-radius: 34px;
+      padding: 18px 16px 20px;
+      box-shadow:
+        0 10px 0 var(--calc-chassis-side),
+        0 18px 28px var(--calc-chassis-shadow),
+        0 34px 55px rgba(0, 0, 0, 0.16),
+        inset 0 2px 1px var(--calc-rim-light),
+        inset 0 -3px 6px var(--calc-rim-dark);
+      position: relative;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .calc-chassis::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.08) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(0,0,0,0.03) 0.7px, transparent 0.7px);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+      opacity: 0.7;
+    }
+
+    /* Branding + Solar Row */
+    .chassis-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--calc-brand);
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--calc-subbrand);
+      margin-top: 2px;
+      line-height: 1;
+    }
+    .solar-strip {
+      width: 96px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(0,0,0,0.3);
+      background: var(--solar-bg);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.65), 0 1px 0 var(--calc-rim-light);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+    }
+    .solar-cell {
+      border-right: 1px solid var(--solar-line);
+      position: relative;
+    }
+    .solar-cell:last-child { border-right: none; }
+    .solar-cell::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.09) 0%, transparent 45%);
+    }
+
+    /* Recessed LCD Display */
+    .lcd-bezel {
+      position: relative;
+      z-index: 2;
+      background: var(--lcd-bezel);
+      border-radius: 22px;
+      padding: 8px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 4px 10px var(--lcd-bezel-inner), 0 2px 0 var(--calc-rim-light);
+    }
+    .lcd-screen {
+      background: var(--lcd-bg);
+      color: var(--lcd-text);
+      border-radius: 15px;
+      padding: 12px 15px 10px;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(0,0,0,0.14);
+    }
+    .lcd-screen::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -15%;
+      width: 65%;
+      height: 140%;
+      transform: rotate(22deg);
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0.02) 55%, transparent 100%);
+      pointer-events: none;
+    }
+    .lcd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 22px;
+    }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--lcd-badge-bg);
+      color: var(--lcd-muted);
+    }
+    .copy-toast {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--lcd-toast-bg);
+      color: var(--lcd-toast-text);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .expr-line {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--lcd-muted);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 195px;
+    }
+    .display-wrap {
+      margin: 6px 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .display-value {
+      font-size: 2.7rem;
+      font-weight: 800;
+      text-align: right;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      width: 100%;
+      word-break: break-all;
+    }
+    .words-row {
+      padding-top: 6px;
+      border-top: 1px solid var(--lcd-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--lcd-muted);
+    }
+    .words-label { font-weight: 700; flex-shrink: 0; }
+    .words-value {
+      font-weight: 500;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Utility Pill Row */
+    .pill-row {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .pill-3d {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 3px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0,0,0,0.08);
+      background: linear-gradient(180deg, var(--pill-top) 0%, var(--pill-bottom) 100%);
+      color: var(--pill-text);
+      box-shadow: 0 3px 0 var(--pill-skirt), 0 5px 8px rgba(0,0,0,0.16), inset 0 1px 1px rgba(255,255,255,0.5);
+      transform: translateY(0);
+      transition: transform 80ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 80ms cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .pill-3d:active, .pill-3d.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--pill-skirt), 0 1px 2px rgba(0,0,0,0.2), inset 0 1px 2px rgba(0,0,0,0.14);
+      transition: transform 35ms ease-out, box-shadow 35ms ease-out;
+    }
+    .pill-3d.is-active {
+      outline: 2px solid var(--key-eq-bottom);
+      outline-offset: 1px;
+    }
+
+    /* Recessed Keybed Well */
+    .key-well {
+      position: relative;
+      z-index: 2;
+      background: var(--well-bg);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow:
+        inset 0 4px 10px var(--well-shadow),
+        inset 0 -1px 2px rgba(255,255,255,0.3),
+        0 1px 0 var(--calc-rim-light);
+    }
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 10px;
+      row-gap: 13px;
+    }
+
+    /* Main 3D Clicky Keycaps */
+    .key-3d {
+      font-family: inherit;
+      position: relative;
+      border: none;
+      border-radius: 17px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 10px 4px 8px;
+      min-height: 62px;
+      transform: translateY(0);
+      transition:
+        transform 95ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 95ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 90ms ease;
+      outline: none;
+    }
+    .key-3d::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 7px;
+      right: 7px;
+      height: 36%;
+      border-radius: 12px 12px 24px 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .key-3d:hover { filter: brightness(1.03); }
+    .key-3d:focus-visible { outline: 2px solid var(--key-eq-top); outline-offset: 2px; }
+
+    .key-main { font-weight: 700; line-height: 1.06; }
+    .key-num .key-main { font-size: 1.85rem; }
+    .key-op .key-main { font-size: 1.6rem; }
+    .key-eq .key-main { font-size: 1.65rem; }
+    .key-clr .key-main { font-size: 1.15rem; }
+    .key-fn .key-main { font-size: 1.35rem; }
+    .key-sub { font-size: 12px; font-weight: 600; line-height: 1.1; opacity: 0.92; }
+
+    .key-num {
+      background: linear-gradient(180deg, var(--key-num-top) 0%, var(--key-num-bottom) 100%);
+      color: var(--key-num-text);
+      box-shadow: 0 6px 0 var(--key-num-skirt), 0 7px 0 var(--key-num-skirt-dark), 0 10px 14px rgba(0,0,0,0.2), inset 0 2px 1px var(--key-num-glow), inset 0 -2px 3px rgba(0,0,0,0.08);
+    }
+    .key-num .key-sub { color: var(--key-num-sub); }
+    .key-num:active, .key-num.is-pressed {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--key-num-skirt), 0 1px 0 var(--key-num-skirt-dark), 0 2px 4px rgba(0,0,0,0.22), inset 0 2px 4px rgba(0,0,0,0.14);
+      transition: transform 32ms ease-out, box-shadow 32ms ease-out;
+    }
+
+    .key-op {
+      background: linear-gradient(180deg, var(--key-op-top) 0%, var(--key-op-bottom) 100%);
+      color: var(--key-op-text);
+      box-shadow: 0 6px 0 var(--key-op-skirt), 0 7px 0 var(--key-op-skirt-dark), 0 10px 14px rgba(0,0,0,0.26), inset 0 2px 1px var(--key-op-glow), inset 0 -2px 3px rgba(0,0,0,0.2);
+    }
+    .key-op .key-sub { color: var(--key-op-sub); }
+    .key-op::before { opacity: 0.28; }
+    .key-op:active, .key-op.is-pressed {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--key-op-skirt), 0 1px 0 var(--key-op-skirt-dark), 0 2px 4px rgba(0,0,0,0.3), inset 0 2px 5px rgba(0,0,0,0.35);
+      transition: transform 32ms ease-out, box-shadow 32ms ease-out;
+    }
+    .key-op.is-op-active {
+      box-shadow: 0 4px 0 var(--key-op-skirt), 0 5px 0 var(--key-op-skirt-dark), 0 0 0 2px var(--key-eq-top), inset 0 2px 1px var(--key-op-glow);
+      transform: translateY(2px);
+    }
+
+    .key-fn {
+      background: linear-gradient(180deg, var(--key-fn-top) 0%, var(--key-fn-bottom) 100%);
+      color: var(--key-fn-text);
+      box-shadow: 0 6px 0 var(--key-fn-skirt), 0 7px 0 var(--key-fn-skirt-dark), 0 10px 14px rgba(0,0,0,0.2), inset 0 2px 1px var(--key-fn-glow), inset 0 -2px 3px rgba(0,0,0,0.12);
+    }
+    .key-fn .key-sub { color: var(--key-fn-sub); }
+    .key-fn::before { opacity: 0.45; }
+    .key-fn:active, .key-fn.is-pressed {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--key-fn-skirt), 0 1px 0 var(--key-fn-skirt-dark), 0 2px 4px rgba(0,0,0,0.24), inset 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform 32ms ease-out, box-shadow 32ms ease-out;
+    }
+
+    .key-clr {
+      background: linear-gradient(180deg, var(--key-clr-top) 0%, var(--key-clr-bottom) 100%);
+      color: var(--key-clr-text);
+      box-shadow: 0 6px 0 var(--key-clr-skirt), 0 7px 0 var(--key-clr-skirt-dark), 0 10px 15px rgba(155,42,22,0.34), inset 0 2px 1px var(--key-clr-glow), inset 0 -2px 3px rgba(0,0,0,0.18);
+    }
+    .key-clr .key-sub { color: var(--key-clr-sub); }
+    .key-clr::before { opacity: 0.42; }
+    .key-clr:active, .key-clr.is-pressed {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--key-clr-skirt), 0 1px 0 var(--key-clr-skirt-dark), 0 2px 4px rgba(120,28,12,0.35), inset 0 2px 5px rgba(0,0,0,0.3);
+      transition: transform 32ms ease-out, box-shadow 32ms ease-out;
+    }
+
+    .key-eq {
+      background: linear-gradient(180deg, var(--key-eq-top) 0%, var(--key-eq-bottom) 100%);
+      color: var(--key-eq-text);
+      box-shadow: 0 6px 0 var(--key-eq-skirt), 0 7px 0 var(--key-eq-skirt-dark), 0 10px 16px rgba(180,92,8,0.36), inset 0 2px 1px var(--key-eq-glow), inset 0 -2px 3px rgba(0,0,0,0.16);
+    }
+    .key-eq .key-sub { color: var(--key-eq-sub); }
+    .key-eq::before { opacity: 0.48; }
+    .key-eq:active, .key-eq.is-pressed {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--key-eq-skirt), 0 1px 0 var(--key-eq-skirt-dark), 0 2px 4px rgba(130,62,4,0.36), inset 0 2px 5px rgba(0,0,0,0.25);
+      transition: transform 32ms ease-out, box-shadow 32ms ease-out;
+    }
+
+    /* Decorative Speaker / Grip Dots */
+    .grip-dots {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+      opacity: 0.36;
+    }
+    .grip-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--calc-brand);
+    }
+
+    /* Slide-Up History Sheet */
+    .history-sheet {
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      overflow: hidden;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .history-sheet.open { pointer-events: auto; opacity: 1; }
+    .history-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+      backdrop-filter: blur(2px);
+    }
+    .history-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76%;
+      background: var(--sheet-bg);
+      color: var(--sheet-text);
+      border-top: 1px solid var(--sheet-border);
+      border-radius: 26px 26px 34px 34px;
+      padding: 14px 16px;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -14px 32px rgba(0,0,0,0.28);
+    }
+    .history-sheet.open .history-panel { transform: translateY(0); }
+    .sheet-handle {
+      width: 48px;
+      height: 5px;
+      border-radius: 9999px;
+      margin: 0 auto 12px;
+      background: var(--sheet-text);
+      opacity: 0.28;
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--sheet-border);
+    }
+    .sheet-title { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.2; }
+    .sheet-desc { font-size: 12px; color: var(--sheet-muted); margin: 2px 0 0; }
+    .sheet-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .sheet-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--sheet-border);
+      background: var(--sheet-card);
+      color: var(--sheet-text);
+      cursor: pointer;
+    }
+    .sheet-btn.danger {
+      border-color: transparent;
+      background: var(--sheet-danger-bg);
+      color: var(--sheet-danger-text);
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      font-family: inherit;
+      width: 100%;
+      text-align: right;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--sheet-card);
+      border: 1px solid var(--sheet-border);
+      color: var(--sheet-text);
+      cursor: pointer;
+    }
+    .history-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--sheet-muted);
+      margin-bottom: 4px;
+    }
+    .history-item-result { font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .history-empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--sheet-muted);
+    }
+
+    @keyframes lcdFlash {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+    .lcd-pop { animation: lcdFlash 160ms ease-out; }
+
+    @media (max-width: 400px) {
+      .calc-chassis { border-radius: 28px; padding: 15px 12px 18px; }
+      .calc-chassis::before, .history-sheet { border-radius: 28px; }
+      .history-panel { border-radius: 24px 24px 28px 28px; }
+      .key-well { padding: 10px; border-radius: 20px; }
+      .key-grid { column-gap: 8px; row-gap: 11px; }
+      .key-3d { min-height: 58px; border-radius: 15px; padding: 8px 3px 6px; }
+      .key-num .key-main { font-size: 1.65rem; }
+      .lcd-screen { min-height: 122px; }
+    }
+  </style>
+</head>
+<body data-theme="cream">
+
+  <header class="top-bar">
+    <div>
+      <h1 class="top-title">বাংলা ৩ডি ক্যালকুলেটর</h1>
+      <p class="top-sub">অফলাইন • ক্লিকি বাটন • বাংলা কথায়</p>
+    </div>
+
+    <div class="theme-group" role="group" aria-label="থিম পরিবর্তন">
+      <button id="theme-cream" data-set-theme="cream" title="ক্লাসিক ক্রিম" class="swatch-btn" aria-label="ক্লাসিক ক্রিম থিম">
+        <span class="swatch-dot" style="background: linear-gradient(135deg, #f3efe7 50%, #f29429 50%);"></span>
+      </button>
+      <button id="theme-graphite" data-set-theme="graphite" title="গ্রাফাইট" class="swatch-btn" aria-label="গ্রাফাইট থিম">
+        <span class="swatch-dot" style="background: linear-gradient(135deg, #353940 50%, #f59b2a 50%);"></span>
+      </button>
+      <button id="theme-mint" data-set-theme="mint" title="মিন্ট স্টুডিও" class="swatch-btn" aria-label="মিন্ট স্টুডিও থিম">
+        <span class="swatch-dot" style="background: linear-gradient(135deg, #cfe0d8 50%, #1d6f63 50%);"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="calc-chassis">
+    <div class="chassis-head">
+      <div>
+        <div class="brand-name">হিসাবযন্ত্র</div>
+        <div class="brand-sub">বাংলা সংস্করণ</div>
+      </div>
+      <div class="solar-strip" aria-hidden="true">
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+      </div>
+    </div>
+
+    <section class="lcd-bezel" aria-label="ফলাফল পর্দা">
+      <div class="lcd-screen">
+        <div class="lcd-top">
+          <div class="status-group">
+            <span id="status-badge" class="status-badge">প্রস্তুত</span>
+            <span id="copy-toast" class="copy-toast">কপি হয়েছে!</span>
+          </div>
+          <div id="expression-line" class="expr-line" aria-live="polite"></div>
+        </div>
+        <div class="display-wrap">
+          <div id="display-value" class="display-value" aria-live="assertive">০</div>
+        </div>
+        <div class="words-row">
+          <span class="words-label">কথায়:</span>
+          <span id="words-line" class="words-value">শূন্য</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="pill-row" role="toolbar" aria-label="সহায়ক বাটন">
+      <button id="btn-history" class="pill-3d" title="হিসাবের তালিকা">
+        <span>তালিকা</span><span id="history-count"></span>
+      </button>
+      <button id="btn-copy" class="pill-3d" title="ফলাফল কপি করুন">কপি</button>
+      <button id="btn-sqrt" class="pill-3d" data-action="sqrt" title="বর্গমূল">√ মূল</button>
+      <button id="btn-square" class="pill-3d" data-action="square" title="বর্গ">বর্গ</button>
+      <button id="btn-sound" class="pill-3d" title="ক্লিক শব্দ চালু/বন্ধ" aria-pressed="true">শব্দ ✓</button>
+    </div>
+
+    <section class="key-well" aria-label="সংখ্যা ও গণনা বাটনসমূহ">
+      <div class="key-grid">
+        <button id="key-clear" class="key-3d key-clr" data-action="clear" aria-label="সব মুছুন">
+          <span class="key-main">মুছুন</span>
+          <span class="key-sub">সব পরিষ্কার</span>
+        </button>
+        <button id="key-backspace" class="key-3d key-fn" data-action="backspace" aria-label="এক অঙ্ক মুছুন">
+          <span class="key-main">⌫</span>
+          <span class="key-sub">পিছন</span>
+        </button>
+        <button id="key-percent" class="key-3d key-fn" data-action="percent" aria-label="শতাংশ">
+          <span class="key-main">%</span>
+          <span class="key-sub">শতাংশ</span>
+        </button>
+        <button id="key-divide" class="key-3d key-op" data-op="/" aria-label="ভাগ">
+          <span class="key-main">÷</span>
+          <span class="key-sub">ভাগ</span>
+        </button>
+
+        <button id="key-7" class="key-3d key-num" data-digit="7" aria-label="সাত">
+          <span class="key-main">৭</span><span class="key-sub">সাত</span>
+        </button>
+        <button id="key-8" class="key-3d key-num" data-digit="8" aria-label="আট">
+          <span class="key-main">৮</span><span class="key-sub">আট</span>
+        </button>
+        <button id="key-9" class="key-3d key-num" data-digit="9" aria-label="নয়">
+          <span class="key-main">৯</span><span class="key-sub">নয়</span>
+        </button>
+        <button id="key-multiply" class="key-3d key-op" data-op="*" aria-label="গুণ">
+          <span class="key-main">×</span><span class="key-sub">গুণ</span>
+        </button>
+
+        <button id="key-4" class="key-3d key-num" data-digit="4" aria-label="চার">
+          <span class="key-main">৪</span><span class="key-sub">চার</span>
+        </button>
+        <button id="key-5" class="key-3d key-num" data-digit="5" aria-label="পাঁচ">
+          <span class="key-main">৫</span><span class="key-sub">পাঁচ</span>
+        </button>
+        <button id="key-6" class="key-3d key-num" data-digit="6" aria-label="ছয়">
+          <span class="key-main">৬</span><span class="key-sub">ছয়</span>
+        </button>
+        <button id="key-subtract" class="key-3d key-op" data-op="-" aria-label="বিয়োগ">
+          <span class="key-main">−</span><span class="key-sub">বিয়োগ</span>
+        </button>
+
+        <button id="key-1" class="key-3d key-num" data-digit="1" aria-label="এক">
+          <span class="key-main">১</span><span class="key-sub">এক</span>
+        </button>
+        <button id="key-2" class="key-3d key-num" data-digit="2" aria-label="দুই">
+          <span class="key-main">২</span><span class="key-sub">দুই</span>
+        </button>
+        <button id="key-3" class="key-3d key-num" data-digit="3" aria-label="তিন">
+          <span class="key-main">৩</span><span class="key-sub">তিন</span>
+        </button>
+        <button id="key-add" class="key-3d key-op" data-op="+" aria-label="যোগ">
+          <span class="key-main">+</span><span class="key-sub">যোগ</span>
+        </button>
+
+        <button id="key-negate" class="key-3d key-fn" data-action="negate" aria-label="চিহ্ন পরিবর্তন">
+          <span class="key-main">±</span><span class="key-sub">চিহ্ন</span>
+        </button>
+        <button id="key-0" class="key-3d key-num" data-digit="0" aria-label="শূন্য">
+          <span class="key-main">০</span><span class="key-sub">শূন্য</span>
+        </button>
+        <button id="key-dot" class="key-3d key-num" data-action="dot" aria-label="দশমিক">
+          <span class="key-main">.</span><span class="key-sub">দশমিক</span>
+        </button>
+        <button id="key-equals" class="key-3d key-eq" data-action="equals" aria-label="সমান">
+          <span class="key-main">=</span><span class="key-sub">সমান</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="grip-dots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div id="history-sheet" class="history-sheet" aria-hidden="true">
+      <div id="history-backdrop" class="history-backdrop"></div>
+      <div class="history-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <h2 class="sheet-title">হিসাবের তালিকা</h2>
+            <p class="sheet-desc">যেকোনো ফলাফলে ট্যাপ করে আবার ব্যবহার করুন</p>
+          </div>
+          <div class="sheet-actions">
+            <button id="btn-clear-history" class="sheet-btn danger">সব মুছুন</button>
+            <button id="btn-close-history" class="sheet-btn">বন্ধ</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      const OP_SYMBOLS = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+      const OP_LABELS = { '+': 'যোগ', '-': 'বিয়োগ', '*': 'গুণ', '/': 'ভাগ' };
+      const THEME_META_COLORS = { cream: '#e9e4da', graphite: '#2a2d32', mint: '#cfe0d8' };
+
+      const toBnDigits = (str) => String(str).replace(/\d/g, d => BN_DIGITS[Number(d)]);
+
+      function formatIndianCommas(numStr) {
+        if (!numStr || numStr === '-' || numStr === 'NaN') return numStr;
+        const negative = numStr.startsWith('-');
+        const clean = negative ? numStr.slice(1) : numStr;
+        if (clean.includes('e') || clean.includes('E')) return numStr;
+        const parts = clean.split('.');
+        let intPart = parts[0] || '0';
+        const decPart = parts.length > 1 ? parts[1] : null;
+        if (intPart.length > 3) {
+          const lastThree = intPart.slice(-3);
+          const rest = intPart.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+          intPart = rest + ',' + lastThree;
+        }
+        return (negative ? '−' : '') + intPart + (decPart !== null ? '.' + decPart : '');
+      }
+
+      function formatBnNumber(val) {
+        if (val === 'ERR_DIV0') return 'শূন্য দিয়ে ভাগ সম্ভব নয়';
+        if (val === 'ERR_NEG_SQRT') return 'ঋণাত্মক সংখ্যার মূল নেই';
+        if (val === 'ERR_RANGE') return 'সংখ্যাটি অতি বড়';
+        return toBnDigits(formatIndianCommas(String(val)));
+      }
+
+      function cleanFloat(num) {
+        if (!Number.isFinite(num)) return null;
+        if (Object.is(num, -0)) return 0;
+        return parseFloat(num.toPrecision(12));
+      }
+
+      const BN_WORDS_0_99 = [
+        'শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়',
+        'দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ',
+        'বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ',
+        'ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ',
+        'চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ',
+        'পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট',
+        'ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর',
+        'সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি',
+        'আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই',
+        'নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'
+      ];
+
+      function intToBnWords(n) {
+        if (n === 0) return 'শূন্য';
+        if (n < 100) return BN_WORDS_0_99[n];
+        if (n < 1000) return BN_WORDS_0_99[Math.floor(n / 100)] + ' শত' + (n % 100 ? ' ' + intToBnWords(n % 100) : '');
+        if (n < 100000) return intToBnWords(Math.floor(n / 1000)) + ' হাজার' + (n % 1000 ? ' ' + intToBnWords(n % 1000) : '');
+        if (n < 10000000) return intToBnWords(Math.floor(n / 100000)) + ' লক্ষ' + (n % 100000 ? ' ' + intToBnWords(n % 100000) : '');
+        return intToBnWords(Math.floor(n / 10000000)) + ' কোটি' + (n % 10000000 ? ' ' + intToBnWords(n % 10000000) : '');
+      }
+
+      function numberToBnWords(numStr) {
+        if (!numStr || numStr.startsWith('ERR_')) return 'ত্রুটি';
+        if (numStr.includes('e') || numStr.includes('E')) return 'বৈজ্ঞানিক মান';
+        const neg = numStr.startsWith('-');
+        const [intRaw, decRaw] = (neg ? numStr.slice(1) : numStr).split('.');
+        const intVal = parseInt(intRaw || '0', 10);
+        if (!Number.isFinite(intVal) || intVal > 999999999999) return 'অতি বড় সংখ্যা';
+        let out = (neg && (intVal > 0 || (decRaw && /[1-9]/.test(decRaw))) ? 'ঋণাত্মক ' : '') + intToBnWords(intVal);
+        if (decRaw && decRaw.length > 0) {
+          const decDigits = decRaw.slice(0, 6).split('').map(ch => BN_WORDS_0_99[Number(ch)] || '').join(' ');
+          if (decDigits) out += ' দশমিক ' + decDigits;
+        }
+        return out;
+      }
+
+      // Mechanical Key Sound & Haptics
+      let audioCtx = null;
+      let soundEnabled = true;
+      try { if (localStorage.getItem('bn_calc_sound') === 'off') soundEnabled = false; } catch (_) {}
+
+      function playKeySound(kind = 'num') {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const profiles = {
+            num:  { start: 340, end: 115, dur: 0.055, vol: 0.14, clickFreq: 1450 },
+            op:   { start: 290, end: 95,  dur: 0.065, vol: 0.16, clickFreq: 1200 },
+            fn:   { start: 380, end: 135, dur: 0.05,  vol: 0.13, clickFreq: 1650 },
+            clr:  { start: 250, end: 80,  dur: 0.075, vol: 0.18, clickFreq: 980 },
+            eq:   { start: 420, end: 140, dur: 0.085, vol: 0.18, clickFreq: 1750 },
+            pill: { start: 520, end: 220, dur: 0.038, vol: 0.09, clickFreq: 2100 }
+          };
+          const p = profiles[kind] || profiles.num;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(p.start, now);
+          osc.frequency.exponentialRampToValueAtTime(p.end, now + p.dur);
+          gain.gain.setValueAtTime(p.vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + p.dur + 0.005);
+
+          const cOsc = audioCtx.createOscillator();
+          const cGain = audioCtx.createGain();
+          cOsc.type = 'sine';
+          cOsc.frequency.setValueAtTime(p.clickFreq, now);
+          cOsc.frequency.exponentialRampToValueAtTime(p.clickFreq * 0.45, now + 0.018);
+          cGain.gain.setValueAtTime(p.vol * 0.45, now);
+          cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+          cOsc.connect(cGain); cGain.connect(audioCtx.destination);
+          cOsc.start(now); cOsc.stop(now + 0.022);
+
+          if (navigator.vibrate) navigator.vibrate(kind === 'eq' ? 16 : 9);
+        } catch (_) {}
+      }
+
+      const state = {
+        current: '0', previous: null, operator: null, waitingForOperand: false,
+        lastOperator: null, lastOperand: null, expression: '', status: 'প্রস্তুত',
+        error: null, justEvaluated: false, history: []
+      };
+      try {
+        const saved = localStorage.getItem('bn_calc_history');
+        if (saved) state.history = JSON.parse(saved);
+      } catch (_) {}
+
+      const displayEl = document.getElementById('display-value');
+      const exprEl = document.getElementById('expression-line');
+      const wordsEl = document.getElementById('words-line');
+      const statusEl = document.getElementById('status-badge');
+      const copyToast = document.getElementById('copy-toast');
+      const soundBtn = document.getElementById('btn-sound');
+      const historyCountEl = document.getElementById('history-count');
+      const historySheet = document.getElementById('history-sheet');
+      const historyListEl = document.getElementById('history-list');
+      const metaTheme = document.getElementById('meta-theme-color');
+
+      function adjustDisplaySize(text) {
+        if (state.error) {
+          displayEl.style.fontSize = '1.35rem';
+          displayEl.style.color = 'var(--lcd-error)';
+          return;
+        }
+        displayEl.style.color = 'var(--lcd-text)';
+        const len = text.length;
+        displayEl.style.fontSize =
+          len <= 9 ? '2.7rem' :
+          len <= 12 ? '2.15rem' :
+          len <= 15 ? '1.78rem' :
+          len <= 19 ? '1.45rem' : '1.22rem';
+      }
+
+      function render(pop = false) {
+        const shown = state.error ? formatBnNumber(state.error) : formatBnNumber(state.current);
+        displayEl.textContent = shown;
+        adjustDisplaySize(shown);
+        exprEl.textContent = state.expression;
+        statusEl.textContent = state.error ? 'ত্রুটি' : state.status;
+        wordsEl.textContent = state.error ? 'মুছুন বাটনে চাপ দিন' : numberToBnWords(state.current);
+        document.querySelectorAll('[data-op]').forEach(btn => {
+          btn.classList.toggle('is-op-active', !state.error && state.operator === btn.dataset.op && state.waitingForOperand);
+        });
+        historyCountEl.textContent = state.history.length > 0 ? '(' + toBnDigits(state.history.length) + ')' : '';
+        soundBtn.textContent = soundEnabled ? 'শব্দ ✓' : 'নীরব';
+        soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+        soundBtn.classList.toggle('is-active', !soundEnabled);
+        if (pop) {
+          displayEl.classList.remove('lcd-pop');
+          void displayEl.offsetWidth;
+          displayEl.classList.add('lcd-pop');
+        }
+      }
+
+      function saveHistory() {
+        try { localStorage.setItem('bn_calc_history', JSON.stringify(state.history.slice(0, 40))); } catch (_) {}
+      }
+
+      function pushHistory(exprText, resultRaw) {
+        state.history.unshift({
+          id: Date.now() + Math.random(),
+          expr: exprText,
+          resultRaw: String(resultRaw),
+          resultBn: formatBnNumber(resultRaw),
+          time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
+        });
+        if (state.history.length > 40) state.history.pop();
+        saveHistory();
+        renderHistoryList();
+      }
+
+      function renderHistoryList() {
+        if (state.history.length === 0) {
+          historyListEl.innerHTML = '<div class="history-empty"><div style="font-size:26px;opacity:.6;margin-bottom:6px;">০</div><div style="font-size:14px;font-weight:600;">এখনো কোনো হিসাব সংরক্ষিত নেই</div><div style="font-size:12px;margin-top:4px;">হিসাব শেষে ‘সমান’ বাটনে চাপ দিলে এখানে জমা হবে</div></div>';
+          return;
+        }
+        historyListEl.innerHTML = state.history.map(item =>
+          `<button class="history-item" data-recall="${item.resultRaw}"><div class="history-item-meta"><span>${item.time}</span><span>${item.expr} =</span></div><div class="history-item-result">${item.resultBn}</div></button>`
+        ).join('');
+        historyListEl.querySelectorAll('[data-recall]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playKeySound('pill');
+            state.error = null; state.current = btn.dataset.recall;
+            state.previous = null; state.operator = null;
+            state.waitingForOperand = false; state.justEvaluated = true;
+            state.expression = ''; state.status = 'পুনরায় আনা';
+            closeHistory(); render(true);
+          });
+        });
+      }
+
+      function compute(a, b, op) {
+        if (op === '+') return cleanFloat(a + b);
+        if (op === '-') return cleanFloat(a - b);
+        if (op === '*') return cleanFloat(a * b);
+        if (op === '/') return b === 0 ? 'ERR_DIV0' : cleanFloat(a / b);
+        return b;
+      }
+
+      function clearAll() {
+        state.current = '0'; state.previous = null; state.operator = null;
+        state.waitingForOperand = false; state.lastOperator = null; state.lastOperand = null;
+        state.expression = ''; state.error = null; state.justEvaluated = false; state.status = 'প্রস্তুত';
+        render(true);
+      }
+
+      function inputDigit(d) {
+        if (state.error) clearAll();
+        if (state.waitingForOperand || state.justEvaluated) {
+          state.current = d; state.waitingForOperand = false;
+          if (state.justEvaluated && !state.operator) state.expression = '';
+          state.justEvaluated = false;
+        } else {
+          if (state.current.replace(/[^0-9]/g, '').length >= 15) return;
+          state.current = state.current === '0' ? d : state.current + d;
+        }
+        state.status = state.operator ? OP_LABELS[state.operator] : 'লিখছেন';
+        render(false);
+      }
+
+      function inputDot() {
+        if (state.error) clearAll();
+        if (state.waitingForOperand || state.justEvaluated) {
+          state.current = '0.'; state.waitingForOperand = false;
+          if (state.justEvaluated && !state.operator) state.expression = '';
+          state.justEvaluated = false;
+        } else if (!state.current.includes('.')) state.current += '.';
+        state.status = 'দশমিক';
+        render(false);
+      }
+
+      function backspace() {
+        if (state.error) { clearAll(); return; }
+        if (state.waitingForOperand || state.justEvaluated) return;
+        state.current = (state.current.length <= 1 || (state.current.length === 2 && state.current.startsWith('-'))) ? '0' : state.current.slice(0, -1);
+        state.status = 'মুছেছেন';
+        render(false);
+      }
+
+      function toggleSign() {
+        if (state.error || state.current === '0') return;
+        state.current = state.current.startsWith('-') ? state.current.slice(1) : '-' + state.current;
+        state.status = 'চিহ্ন';
+        render(false);
+      }
+
+      function applyPercent() {
+        if (state.error) return;
+        const curr = parseFloat(state.current);
+        if (!Number.isFinite(curr)) return;
+        const result = (state.previous !== null && (state.operator === '+' || state.operator === '-'))
+          ? cleanFloat((state.previous * curr) / 100)
+          : cleanFloat(curr / 100);
+        state.current = String(result);
+        state.status = 'শতাংশ'; state.justEvaluated = false;
+        render(true);
+      }
+
+      function applySqrt() {
+        if (state.error) return;
+        const val = parseFloat(state.current);
+        if (val < 0) {
+          state.error = 'ERR_NEG_SQRT';
+          state.expression = `√(${formatBnNumber(state.current)})`;
+          render(true); return;
+        }
+        const exprText = `√(${formatBnNumber(state.current)})`;
+        const res = cleanFloat(Math.sqrt(val));
+        state.expression = `${exprText} =`; state.current = String(res);
+        state.previous = null; state.operator = null; state.justEvaluated = true;
+        state.waitingForOperand = false; state.status = 'বর্গমূল';
+        pushHistory(exprText, res); render(true);
+      }
+
+      function applySquare() {
+        if (state.error) return;
+        const val = parseFloat(state.current);
+        const res = cleanFloat(val * val);
+        if (res === null) { state.error = 'ERR_RANGE'; render(true); return; }
+        const exprText = `(${formatBnNumber(state.current)})²`;
+        state.expression = `${exprText} =`; state.current = String(res);
+        state.previous = null; state.operator = null; state.justEvaluated = true;
+        state.waitingForOperand = false; state.status = 'বর্গ';
+        pushHistory(exprText, res); render(true);
+      }
+
+      function chooseOperator(nextOp) {
+        if (state.error) return;
+        const inputVal = parseFloat(state.current);
+        if (state.operator && state.waitingForOperand) {
+          state.operator = nextOp;
+          state.expression = `${formatBnNumber(state.previous)} ${OP_SYMBOLS[nextOp]}`;
+          state.status = OP_LABELS[nextOp]; render(false); return;
+        }
+        if (state.previous === null) state.previous = inputVal;
+        else if (state.operator) {
+          const result = compute(state.previous, inputVal, state.operator);
+          if (typeof result === 'string' && result.startsWith('ERR_')) {
+            state.error = result; state.previous = null; state.operator = null;
+            render(true); return;
+          }
+          if (result === null) { state.error = 'ERR_RANGE'; render(true); return; }
+          state.previous = result; state.current = String(result);
+        }
+        state.operator = nextOp; state.waitingForOperand = true; state.justEvaluated = false;
+        state.expression = `${formatBnNumber(state.previous)} ${OP_SYMBOLS[nextOp]}`;
+        state.status = OP_LABELS[nextOp]; render(false);
+      }
+
+      function evaluate() {
+        if (state.error) return;
+        const currVal = parseFloat(state.current);
+        if (!state.operator && state.lastOperator && state.lastOperand !== null) {
+          const exprText = `${formatBnNumber(currVal)} ${OP_SYMBOLS[state.lastOperator]} ${formatBnNumber(state.lastOperand)}`;
+          const result = compute(currVal, state.lastOperand, state.lastOperator);
+          if (typeof result === 'string' && result.startsWith('ERR_')) { state.error = result; render(true); return; }
+          state.current = String(result); state.expression = `${exprText} =`;
+          state.status = 'ফলাফল'; state.justEvaluated = true;
+          pushHistory(exprText, result); render(true); return;
+        }
+        if (!state.operator || state.previous === null) return;
+        const exprText = `${formatBnNumber(state.previous)} ${OP_SYMBOLS[state.operator]} ${formatBnNumber(currVal)}`;
+        const result = compute(state.previous, currVal, state.operator);
+        if (typeof result === 'string' && result.startsWith('ERR_')) {
+          state.error = result; state.expression = exprText;
+          state.previous = null; state.operator = null; state.waitingForOperand = false;
+          render(true); return;
+        }
+        if (result === null) { state.error = 'ERR_RANGE'; render(true); return; }
+        state.lastOperator = state.operator; state.lastOperand = currVal;
+        state.current = String(result); state.previous = null; state.operator = null;
+        state.waitingForOperand = false; state.justEvaluated = true;
+        state.expression = `${exprText} =`; state.status = 'ফলাফল';
+        pushHistory(exprText, result); render(true);
+      }
+
+      document.querySelectorAll('[data-digit]').forEach(btn => {
+        btn.addEventListener('pointerdown', () => playKeySound('num'));
+        btn.addEventListener('click', () => inputDigit(btn.dataset.digit));
+      });
+      document.querySelectorAll('[data-op]').forEach(btn => {
+        btn.addEventListener('pointerdown', () => playKeySound('op'));
+        btn.addEventListener('click', () => chooseOperator(btn.dataset.op));
+      });
+      document.querySelectorAll('[data-action]').forEach(btn => {
+        const a = btn.dataset.action;
+        const kind = a === 'clear' ? 'clr' : a === 'equals' ? 'eq' : (a === 'sqrt' || a === 'square') ? 'pill' : a === 'dot' ? 'num' : 'fn';
+        btn.addEventListener('pointerdown', () => playKeySound(kind));
+        btn.addEventListener('click', () => {
+          if (a === 'clear') clearAll();
+          else if (a === 'backspace') backspace();
+          else if (a === 'percent') applyPercent();
+          else if (a === 'negate') toggleSign();
+          else if (a === 'dot') inputDot();
+          else if (a === 'equals') evaluate();
+          else if (a === 'sqrt') applySqrt();
+          else if (a === 'square') applySquare();
+        });
+      });
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem('bn_calc_sound', soundEnabled ? 'on' : 'off'); } catch (_) {}
+        if (soundEnabled) playKeySound('pill');
+        render(false);
+      });
+
+      let toastTimer = null;
+      document.getElementById('btn-copy').addEventListener('click', async () => {
+        playKeySound('pill');
+        if (state.error) return;
+        const text = formatBnNumber(state.current);
+        try { await navigator.clipboard.writeText(text); } catch (_) {
+          const ta = document.createElement('textarea'); ta.value = text;
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        copyToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => copyToast.classList.remove('show'), 1400);
+      });
+
+      function openHistory() { renderHistoryList(); historySheet.classList.add('open'); historySheet.setAttribute('aria-hidden', 'false'); }
+      function closeHistory() { historySheet.classList.remove('open'); historySheet.setAttribute('aria-hidden', 'true'); }
+      document.getElementById('btn-history').addEventListener('click', () => { playKeySound('pill'); openHistory(); });
+      document.getElementById('btn-close-history').addEventListener('click', () => { playKeySound('pill'); closeHistory(); });
+      document.getElementById('history-backdrop').addEventListener('click', closeHistory);
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        playKeySound('clr'); state.history = []; saveHistory(); renderHistoryList(); render(false);
+      });
+
+      const themeBtns = document.querySelectorAll('[data-set-theme]');
+      function setTheme(theme) {
+        document.body.setAttribute('data-theme', theme);
+        if (metaTheme && THEME_META_COLORS[theme]) metaTheme.setAttribute('content', THEME_META_COLORS[theme]);
+        themeBtns.forEach(b => { b.style.borderColor = b.dataset.setTheme === theme ? 'var(--accent-ring)' : 'transparent'; });
+        try { localStorage.setItem('bn_calc_theme', theme); } catch (_) {}
+      }
+      themeBtns.forEach(btn => btn.addEventListener('click', () => { playKeySound('pill'); setTheme(btn.dataset.setTheme); }));
+      let initTheme = 'cream';
+      try {
+        const t = localStorage.getItem('bn_calc_theme');
+        if (t && THEME_META_COLORS[t]) initTheme = t;
+      } catch (_) {}
+      setTheme(initTheme);
+
+      function flashKey(el) {
+        if (!el) return;
+        el.classList.add('is-pressed');
+        setTimeout(() => el.classList.remove('is-pressed'), 100);
+      }
+      const BN_TO_EN = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+      window.addEventListener('keydown', e => {
+        if (historySheet.classList.contains('open')) { if (e.key === 'Escape') closeHistory(); return; }
+        const key = BN_TO_EN[e.key] || e.key;
+        if (/^[0-9]$/.test(key)) { e.preventDefault(); playKeySound('num'); flashKey(document.getElementById('key-' + key)); inputDigit(key); }
+        else if (key === '.') { e.preventDefault(); playKeySound('num'); flashKey(document.getElementById('key-dot')); inputDot(); }
+        else if (['+','-','*','/'].includes(key)) {
+          e.preventDefault(); playKeySound('op');
+          flashKey(document.getElementById({ '+':'key-add','-':'key-subtract','*':'key-multiply','/':'key-divide' }[key]));
+          chooseOperator(key);
+        } else if (key === 'Enter' || key === '=') { e.preventDefault(); playKeySound('eq'); flashKey(document.getElementById('key-equals')); evaluate(); }
+        else if (key === 'Backspace') { e.preventDefault(); playKeySound('fn'); flashKey(document.getElementById('key-backspace')); backspace(); }
+        else if (key === 'Escape' || key.toLowerCase() === 'c') { e.preventDefault(); playKeySound('clr'); flashKey(document.getElementById('key-clear')); clearAll(); }
+        else if (key === '%') { e.preventDefault(); playKeySound('fn'); flashKey(document.getElementById('key-percent')); applyPercent(); }
+      });
+
+      // Register Service Worker for Offline PWA support (safe no-op under file://)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      renderHistoryList();
+      render(false);
+    })();
+  </script>
+</body>
+</html>
