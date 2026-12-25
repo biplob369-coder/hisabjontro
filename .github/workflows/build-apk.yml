@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Android AAB and APK
 
 on:
   push:
@@ -35,7 +35,6 @@ jobs:
           if [ -n "$SDKM" ]; then
             yes | "$SDKM" --licenses >/dev/null 2>&1 || true
           fi
-          ls -la "$SDK_DIR/platforms" || true
 
       - name: Prepare web assets and Capacitor Android project
         run: |
@@ -109,32 +108,95 @@ jobs:
               open(bg_xml, 'w', encoding='utf-8').write(txt)
           PY
 
-      - name: Accept Android SDK licenses and build Debug APK
+      - name: Decode upload keystore and configure release signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_BASE64 secret"
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
+          cat << EOF > android/keystore.properties
+          storeFile=upload-keystore.jks
+          storePassword=${KEYSTORE_PW}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PW}
+          EOF
+          python3 - << 'PY'
+          path = 'android/app/build.gradle'
+          txt = open(path, encoding='utf-8').read()
+
+          signing_snippet = """
+          def keystoreProperties = new Properties()
+          def keystorePropertiesFile = rootProject.file("keystore.properties")
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+          }
+          """
+
+          target = "android {"
+          if target not in txt:
+              raise RuntimeError("Could not find android block in build.gradle")
+          txt = txt.replace(target, signing_snippet + "\nandroid {\n    signingConfigs {\n        release {\n            storeFile file(keystoreProperties['storeFile'])\n            storePassword keystoreProperties['storePassword']\n            keyAlias keystoreProperties['keyAlias']\n            keyPassword keystoreProperties['keyPassword']\n        }\n    }", 1)
+
+          old_release = """        release {
+            minifyEnabled false"""
+          new_release = """        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false"""
+          if old_release in txt:
+              txt = txt.replace(old_release, new_release, 1)
+          else:
+              import re
+              txt, count = re.subn(r'(buildTypes\s*\{[\s\S]*?release\s*\{)', r'\1\n            signingConfig signingConfigs.release', txt, count=1)
+              if count == 0:
+                  raise RuntimeError("Could not attach signingConfig to release buildType")
+
+          open(path, 'w', encoding='utf-8').write(txt)
+          PY
+
+      - name: Build Signed Release AAB and Release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew bundleRelease assembleRelease --no-daemon
 
-      - name: Rename APK cleanly
+      - name: Verify signatures and collect outputs
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk hisabjontro-bangla-3d-calculator.apk
-          ls -lh hisabjontro-bangla-3d-calculator.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab hisabjontro-bangla-3d-calculator.aab
+          cp android/app/build/outputs/apk/release/app-release.apk hisabjontro-bangla-3d-calculator.apk
+          jarsigner -verify -certs hisabjontro-bangla-3d-calculator.aab | tail -n 5
+          ls -lh hisabjontro-bangla-3d-calculator.aab hisabjontro-bangla-3d-calculator.apk
 
-      - name: Upload APK Artifact
+      - name: Remove temporary signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/keystore.properties
+
+      - name: Upload Release AAB & APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: hisabjontro-bangla-3d-calculator-apk
-          path: hisabjontro-bangla-3d-calculator.apk
+          name: hisabjontro-play-store-bundle
+          path: |
+            hisabjontro-bangla-3d-calculator.aab
+            hisabjontro-bangla-3d-calculator.apk
           retention-days: 90
 
-      - name: Publish public APK release
+      - name: Publish signed AAB and APK to GitHub Release v1.0.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          NOTES="Google Play Store-এর জন্য সাইন করা Android App Bundle (.aab) এবং সাইন করা Release APK (.apk)।
+          ১০০% অফলাইন বাংলা ৩ডি ক্যালকুলেটর — ক্লিকি ৩ডি বাটন, মেকানিক্যাল সাউন্ড, বাংলা কথায় ফলাফল ও ৩টি থিম।
+          Privacy Policy: https://biplob369-coder.github.io/hisabjontro/privacy-policy.html"
           if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 hisabjontro-bangla-3d-calculator.apk --clobber
+            gh release upload v1.0.0 hisabjontro-bangla-3d-calculator.aab hisabjontro-bangla-3d-calculator.apk --clobber
+            gh release edit v1.0.0 --notes "$NOTES"
           else
-            gh release create v1.0.0 hisabjontro-bangla-3d-calculator.apk \
+            gh release create v1.0.0 hisabjontro-bangla-3d-calculator.aab hisabjontro-bangla-3d-calculator.apk \
               --title "হিসাবযন্ত্র v1.0.0 — বাংলা ৩ডি ক্যালকুলেটর" \
-              --notes "১০০% অফলাইন বাংলা ৩ডি ক্যালকুলেটর Android APK। ক্লিকি ৩ডি বাটন, মেকানিক্যাল সাউন্ড, বাংলা কথায় ফলাফল ও ৩টি হার্ডওয়্যার থিম।"
+              --notes "$NOTES"
           fi
